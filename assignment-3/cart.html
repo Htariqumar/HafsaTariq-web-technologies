@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart &amp; Checkout | Stride</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1917'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-size='18' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="dist/output.css">
+  <script src="script.js" defer></script>
+</head>
+<body class="bg-[#ece9e3] text-stone-900">
+
+  <!-- Announcement bar -->
+  <div class="sticky top-0 z-40 flex h-10 items-center justify-center bg-stone-900 text-xs text-white md:text-sm">
+    <p>Free shipping on orders over $75</p>
+  </div>
+
+  <!-- Header -->
+  <header class="group sticky top-10 z-30 p-3">
+    <input type="checkbox" id="menu-toggle" class="hidden">
+
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center rounded-2xl bg-white px-4 shadow-sm md:flex md:justify-between md:px-6">
+
+      <!-- Hamburger (phone only) -->
+      <label for="menu-toggle" class="cursor-pointer text-2xl md:hidden" aria-label="Menu">
+        <i class="bi bi-list group-has-[:checked]:hidden"></i>
+        <i class="bi bi-x hidden group-has-[:checked]:inline"></i>
+      </label>
+
+      <a href="index.html" class="py-3 text-2xl font-bold md:py-0">Stride</a>
+
+      <!-- Nav -->
+      <nav class="absolute inset-x-3 top-full hidden flex-col gap-1 rounded-2xl bg-white p-4 text-base font-medium uppercase shadow-lg group-has-[:checked]:flex md:static md:flex md:flex-row md:gap-8 md:rounded-none md:bg-transparent md:p-0 md:text-sm md:shadow-none">
+        <a href="index.html?filter=new#products" class="block py-3 md:py-5">New Arrivals</a>
+        <a href="index.html?filter=all#products" class="block py-3 md:py-5">Shop All</a>
+        <a href="index.html?filter=men#products" class="block py-3 md:py-5">Men</a>
+        <a href="index.html?filter=women#products" class="block py-3 md:py-5">Women</a>
+      </nav>
+
+      <!-- Icons -->
+      <div class="flex items-center justify-self-end gap-4">
+        <a href="index.html#products" aria-label="Continue Shopping" class="text-xs font-semibold uppercase tracking-wide text-stone-600 hover:text-stone-900 hidden sm:inline">Continue Shopping</a>
+        <a href="cart.html" aria-label="Cart" class="relative inline-flex items-center gap-1.5 rounded-full py-1 hover:text-stone-600">
+          <i class="bi bi-bag text-xl"></i>
+          <span id="cart-count" class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-stone-900 px-1.5 text-xs font-semibold text-white">0</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="cart-page" class="mx-3 mt-2 mb-8">
+    <nav class="flex gap-2 px-2 py-4 text-sm text-stone-600">
+      <a href="index.html" class="hover:underline">Home</a>
+      <span>/</span>
+      <span class="text-stone-900">Cart &amp; Checkout</span>
+    </nav>
+
+    <div class="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+
+      <!-- Cart items column -->
+      <section class="rounded-3xl bg-white p-5 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-5">
+          <div>
+            <h1 class="font-serif text-3xl leading-tight">Your Cart</h1>
+            <p id="cart-summary-subtitle" class="mt-1 text-sm text-stone-600">0 items in your bag</p>
+          </div>
+          <button id="clear-cart-btn" type="button" class="hidden cursor-pointer text-xs font-semibold uppercase tracking-wide text-stone-500 underline hover:text-stone-900">
+            Clear Cart
+          </button>
+        </div>
+
+        <!-- Dynamically rendered cart items -->
+        <div id="cart-items-container" class="divide-y divide-stone-200"></div>
+
+        <!-- Empty state -->
+        <div id="cart-empty-state" class="hidden py-12 text-center">
+          <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#ece9e3] text-2xl text-stone-700">
+            <i class="bi bi-bag"></i>
+          </div>
+          <h2 class="text-lg font-medium">Your cart is empty</h2>
+          <p class="mt-2 text-sm text-stone-600">Add a pair of shoes from our collection to get started.</p>
+          <a href="index.html#products" class="mt-6 inline-block rounded-full bg-stone-900 px-8 py-3 text-sm font-semibold uppercase text-white hover:bg-stone-700">
+            Browse Shoes
+          </a>
+        </div>
+      </section>
+
+      <!-- Order Summary & Checkout Form column -->
+      <div class="flex flex-col gap-6">
+
+        <!-- Running Total Summary -->
+        <section class="rounded-3xl bg-white p-5 md:p-8">
+          <h2 class="font-serif text-2xl">Order Summary</h2>
+
+          <div class="mt-5 space-y-3 border-b border-stone-200 pb-5 text-sm">
+            <div class="flex justify-between text-stone-600">
+              <span>Items (<span id="summary-item-count">0</span>)</span>
+              <span id="summary-subtotal">$0.00</span>
+            </div>
+            <div class="flex justify-between text-stone-600">
+              <span>Shipping</span>
+              <span id="summary-shipping">$0.00</span>
+            </div>
+            <p id="shipping-threshold-msg" class="text-xs text-stone-500">Free shipping on orders over $75.</p>
+          </div>
+
+          <div class="mt-5 flex items-center justify-between text-lg font-semibold">
+            <span>Total</span>
+            <span id="summary-total">$0.00</span>
+          </div>
+        </section>
+
+        <!-- Checkout Form with Regex Validation -->
+        <section class="rounded-3xl bg-white p-5 md:p-8">
+          <h2 class="font-serif text-2xl">Checkout Details</h2>
+          <p class="mt-1 text-sm text-stone-600">Enter your shipping details to place your order.</p>
+
+          <form id="checkout-form" class="mt-6 space-y-4" novalidate>
+
+            <div>
+              <label for="checkout-name" class="mb-1.5 block font-mono text-xs uppercase tracking-wide text-stone-700">Full Name</label>
+              <input id="checkout-name" name="name" type="text" placeholder="e.g. Hafsa Tariq" autocomplete="name" class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-900">
+              <p id="error-name" class="mt-1 hidden text-xs font-medium text-rose-700"></p>
+            </div>
+
+            <div>
+              <label for="checkout-email" class="mb-1.5 block font-mono text-xs uppercase tracking-wide text-stone-700">Email Address</label>
+              <input id="checkout-email" name="email" type="email" placeholder="e.g. hafsa@example.com" autocomplete="email" class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-900">
+              <p id="error-email" class="mt-1 hidden text-xs font-medium text-rose-700"></p>
+            </div>
+
+            <div>
+              <label for="checkout-phone" class="mb-1.5 block font-mono text-xs uppercase tracking-wide text-stone-700">Phone Number</label>
+              <input id="checkout-phone" name="phone" type="tel" placeholder="e.g. 0300-1234567 or +1 555-123-4567" autocomplete="tel" class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-900">
+              <p id="error-phone" class="mt-1 hidden text-xs font-medium text-rose-700"></p>
+            </div>
+
+            <div>
+              <label for="checkout-address" class="mb-1.5 block font-mono text-xs uppercase tracking-wide text-stone-700">Shipping Address</label>
+              <textarea id="checkout-address" name="address" rows="3" placeholder="House / Street, City, Postal Code" autocomplete="street-address" class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-900"></textarea>
+              <p id="error-address" class="mt-1 hidden text-xs font-medium text-rose-700"></p>
+            </div>
+
+            <p id="checkout-form-error" class="hidden rounded-xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"></p>
+
+            <button type="submit" class="mt-2 w-full cursor-pointer rounded-full bg-stone-900 py-4 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-stone-700">
+              Place Order
+            </button>
+          </form>
+
+          <!-- Order confirmation message -->
+          <div id="order-confirmation" class="mt-6 hidden rounded-2xl bg-[#ece9e3] p-6">
+            <div class="flex items-center gap-3 text-emerald-800">
+              <i class="bi bi-check-circle-fill text-2xl"></i>
+              <h3 class="text-lg font-semibold">Order Confirmed!</h3>
+            </div>
+            <p id="order-confirmation-details" class="mt-3 text-sm leading-relaxed text-stone-700"></p>
+            <a href="index.html" class="mt-5 inline-block rounded-full bg-stone-900 px-6 py-2.5 text-xs font-semibold uppercase text-white hover:bg-stone-700">
+              Back to Store
+            </a>
+          </div>
+        </section>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-3 flex flex-col gap-12 bg-stone-900 px-6 py-12 text-white md:gap-16 md:px-12 md:py-16">
+    <div class="grid gap-10 lg:grid-cols-2">
+      <div>
+        <h4 class="mb-8 font-mono text-xs uppercase tracking-widest">Subscribe to our emails</h4>
+        <form id="newsletter-form" class="flex max-w-md items-center rounded-full bg-white py-2 pr-3 pl-5" novalidate>
+          <input id="newsletter-email" type="email" placeholder="Email Address" class="min-w-0 flex-1 bg-transparent py-2 text-stone-900 outline-none">
+          <button type="submit" class="cursor-pointer px-4 text-sm font-semibold text-stone-900 uppercase">Sign up</button>
+        </form>
+        <p id="newsletter-feedback" class="mt-2 hidden text-xs"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-6 md:grid-cols-3">
+        <div>
+          <h4 class="mb-8 font-mono text-xs uppercase tracking-widest">Help</h4>
+          <ul class="space-y-4 text-sm">
+            <li><a href="#" class="hover:underline">help@stride.example</a></li>
+            <li><a href="#" class="hover:underline">FAQ / Contact Us</a></li>
+            <li><a href="#" class="hover:underline">Returns / Exchanges</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="mb-8 font-mono text-xs uppercase tracking-widest">Shop</h4>
+          <ul class="space-y-4 text-sm">
+            <li><a href="index.html?filter=men#products" class="hover:underline">Men's Shoes</a></li>
+            <li><a href="index.html?filter=women#products" class="hover:underline">Women's Shoes</a></li>
+            <li><a href="index.html?filter=new#products" class="hover:underline">New Arrivals</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="mb-8 font-mono text-xs uppercase tracking-widest">Company</h4>
+          <ul class="space-y-4 text-sm">
+            <li><a href="#" class="hover:underline">Our Story</a></li>
+            <li><a href="#" class="hover:underline">Materials</a></li>
+            <li><a href="#" class="hover:underline">Shoe Care</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="border-t border-stone-700 pt-6 text-xs text-stone-400">© 2026 Stride. Student project for web technologies, not a real store.</p>
+  </footer>
+
+</body>
+</html>

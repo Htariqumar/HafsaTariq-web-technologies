@@ -1,0 +1,62 @@
+<main class="mx-3 mt-2 mb-8">
+  <nav class="flex gap-2 px-2 py-4 text-sm text-stone-600">
+    <a href="/" class="hover:underline">Home</a>
+    <span>/</span>
+    <span class="text-stone-900"><%= heading %></span>
+  </nav>
+
+  <section class="rounded-3xl bg-white p-5 md:p-8">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-5">
+      <div>
+        <h1 class="font-serif text-3xl leading-tight"><%= heading %></h1>
+        <p class="mt-1 text-sm text-stone-600"><%= totalProducts %> <%= totalProducts === 1 ? 'style' : 'styles' %> available</p>
+      </div>
+
+      <form action="<%= categorySlug ? '/shop/category/' + categorySlug : '/shop' %>" method="GET" class="flex w-full max-w-sm items-center gap-2 rounded-full border border-stone-300 px-4 py-2">
+        <i class="bi bi-search text-stone-500"></i>
+        <input type="search" name="search" value="<%= searchQuery || '' %>" placeholder="Search shoes..." class="min-w-0 flex-1 bg-transparent text-sm outline-none">
+        <button type="submit" class="cursor-pointer text-xs font-semibold uppercase text-stone-700 hover:text-stone-900">Search</button>
+      </form>
+    </div>
+
+    <div class="mb-6 flex flex-wrap gap-2">
+      <a href="/shop" class="rounded-full px-4 py-2 text-xs font-semibold uppercase transition <%= activeFilter === 'all' ? 'bg-stone-900 text-white' : 'bg-[#ece9e3] text-stone-700 hover:bg-stone-200' %>">All</a>
+      <a href="/shop?filter=new" class="rounded-full px-4 py-2 text-xs font-semibold uppercase transition <%= activeFilter === 'new' ? 'bg-stone-900 text-white' : 'bg-[#ece9e3] text-stone-700 hover:bg-stone-200' %>">New Arrivals</a>
+      <a href="/shop/category/men" class="rounded-full px-4 py-2 text-xs font-semibold uppercase transition <%= activeFilter === 'men' ? 'bg-stone-900 text-white' : 'bg-[#ece9e3] text-stone-700 hover:bg-stone-200' %>">Men</a>
+      <a href="/shop/category/women" class="rounded-full px-4 py-2 text-xs font-semibold uppercase transition <%= activeFilter === 'women' ? 'bg-stone-900 text-white' : 'bg-[#ece9e3] text-stone-700 hover:bg-stone-200' %>">Women</a>
+    </div>
+
+    <% if (products && products.length > 0) { %>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <% products.forEach((product) => { %>
+          <%- include('../partials/product-card', { product }) %>
+        <% }) %>
+      </div>
+
+      <% if (totalPages > 1) { %>
+        <% const baseUrl = categorySlug ? '/shop/category/' + categorySlug : '/shop'; %>
+        <nav class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6" aria-label="Product pages">
+          <p class="text-sm text-stone-600">
+            Page <strong><%= currentPage %></strong> of <strong><%= totalPages %></strong>
+          </p>
+          <div class="flex items-center gap-2">
+            <% if (currentPage > 1) { %>
+              <a href="<%= baseUrl %>?page=<%= currentPage - 1 %>" class="rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold uppercase hover:border-stone-900">Prev</a>
+            <% } %>
+            <% for (let i = 1; i <= totalPages; i++) { %>
+              <a href="<%= baseUrl %>?page=<%= i %>" class="rounded-full px-3.5 py-2 text-xs font-semibold <%= i === currentPage ? 'bg-stone-900 text-white' : 'border border-stone-300 text-stone-700 hover:border-stone-900' %>"><%= i %></a>
+            <% } %>
+            <% if (currentPage < totalPages) { %>
+              <a href="<%= baseUrl %>?page=<%= currentPage + 1 %>" class="rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold uppercase hover:border-stone-900">Next</a>
+            <% } %>
+          </div>
+        </nav>
+      <% } %>
+    <% } else { %>
+      <div class="rounded-2xl bg-[#ece9e3] p-10 text-center">
+        <p class="text-base font-medium text-stone-800">No shoes match your current filter.</p>
+        <a href="/shop" class="mt-4 inline-block rounded-full bg-stone-900 px-6 py-2.5 text-xs font-semibold uppercase text-white hover:bg-stone-700">Show All Shoes</a>
+      </div>
+    <% } %>
+  </section>
+</main>

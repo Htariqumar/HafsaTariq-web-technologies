@@ -1,0 +1,181 @@
+[
+  {
+    "id": "everyday-slip-on",
+    "name": "Everyday Slip-On",
+    "category": "women",
+    "tags": ["new", "bestsellers", "everyday"],
+    "badge": "New",
+    "price": 75,
+    "colorName": "Warm White",
+    "colorHex": "#e8e0d2",
+    "colorNote": "Limited edition",
+    "colors": [
+      { "name": "Warm White", "hex": "#e8e0d2", "note": "Limited edition" },
+      { "name": "Charcoal", "hex": "#5b5658" },
+      { "name": "Midnight Blue", "hex": "#2f3e55" },
+      { "name": "Sage Green", "hex": "#8c9a8a" }
+    ],
+    "sizes": {
+      "women": ["5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11"],
+      "men": ["7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12"]
+    },
+    "unavailableSizes": ["11"],
+    "description": "A light, soft slip-on made for busy days. Easy to pull on, breathable all day, and comfortable from the first step to the last."
+  },
+  {
+    "id": "breeze-sneaker",
+    "name": "Breeze Sneaker",
+    "category": "women",
+    "tags": ["new", "bestsellers", "everyday"],
+    "badge": "New",
+    "price": 100,
+    "colorName": "Cloud White",
+    "colorHex": "#e3e7e4",
+    "colorNote": "",
+    "colors": [
+      { "name": "Cloud White", "hex": "#e3e7e4" },
+      { "name": "Warm White", "hex": "#e8e0d2" },
+      { "name": "Stone", "hex": "#a89f94" },
+      { "name": "Midnight Blue", "hex": "#2f3e55" }
+    ],
+    "sizes": {
+      "women": ["5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"],
+      "men": ["7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "12"]
+    },
+    "unavailableSizes": [],
+    "description": "Featherlight tree-knit sneaker engineered for airy comfort. Keeps feet cool on warm city walks and long commutes."
+  },
+  {
+    "id": "trail-walker",
+    "name": "Trail Walker",
+    "category": "men",
+    "tags": ["new", "bestsellers", "travel"],
+    "badge": "New",
+    "price": 105,
+    "colorName": "Stone",
+    "colorHex": "#a89f94",
+    "colorNote": "",
+    "colors": [
+      { "name": "Stone", "hex": "#a89f94" },
+      { "name": "Charcoal", "hex": "#5b5658" },
+      { "name": "Forest Green", "hex": "#3a4d3f" }
+    ],
+    "sizes": {
+      "women": ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"],
+      "men": ["7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12"]
+    },
+    "unavailableSizes": ["11.5"],
+    "description": "Grippy lugged sole meets cushioned merino support for gravel paths, park trails, and weekend travel."
+  },
+  {
+    "id": "cloud-runner",
+    "name": "Cloud Runner",
+    "category": "men",
+    "tags": ["new", "bestsellers", "everyday"],
+    "badge": "New",
+    "price": 110,
+    "colorName": "Charcoal",
+    "colorHex": "#5b5658",
+    "colorNote": "Best seller",
+    "colors": [
+      { "name": "Charcoal", "hex": "#5b5658", "note": "Best seller" },
+      { "name": "Cloud White", "hex": "#e3e7e4" },
+      { "name": "Midnight Blue", "hex": "#2f3e55" },
+      { "name": "Sage Green", "hex": "#8c9a8a" }
+    ],
+    "sizes": {
+      "women": ["5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"],
+      "men": ["7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "12"]
+    },
+    "unavailableSizes": [],
+    "description": "Responsive bio-foam midsole built for smooth daily miles, standing desks, and effortless all-day bounce."
+  },
+  {
+    "id": "city-loafer",
+    "name": "City Loafer",
+    "category": "women",
+    "tags": ["bestsellers", "weekend"],
+    "badge": null,
+    "price": 95,
+    "colorName": "Sand",
+    "colorHex": "#d6c7ad",
+    "colorNote": "",
+    "colors": [
+      { "name": "Sand", "hex": "#d6c7ad" },
+      { "name": "Warm White", "hex": "#e8e0d2" },
+      { "name": "Charcoal", "hex": "#5b5658" }
+    ],
+    "sizes": {
+      "women": ["5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"],
+      "men": ["7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11"]
+    },
+    "unavailableSizes": [],
+    "description": "Tailored silhouette with slipper-soft interior cushioning. Polished enough for the office, relaxed enough for Sunday brunch."
+  },
+  {
+    "id": "dash-lite",
+    "name": "Dash Lite",
+    "category": "men",
+    "tags": ["bestsellers", "everyday"],
+    "badge": null,
+    "price": 90,
+    "colorName": "Midnight Blue",
+    "colorHex": "#2f3e55",
+    "colorNote": "",
+    "colors": [
+      { "name": "Midnight Blue", "hex": "#2f3e55" },
+      { "name": "Stone", "hex": "#a89f94" },
+      { "name": "Cloud White", "hex": "#e3e7e4" }
+    ],
+    "sizes": {
+      "women": ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5"],
+      "men": ["7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "12"]
+    },
+    "unavailableSizes": [],
+    "description": "Ultra-packable everyday trainer with a flexible knit upper that slips flat into any carry-on bag."
+  },
+  {
+    "id": "weekend-canvas",
+    "name": "Weekend Canvas",
+    "category": "women",
+    "tags": ["bestsellers", "weekend"],
+    "badge": null,
+    "price": 85,
+    "colorName": "Sage Green",
+    "colorHex": "#8c9a8a",
+    "colorNote": "",
+    "colors": [
+      { "name": "Sage Green", "hex": "#8c9a8a" },
+      { "name": "Sand", "hex": "#d6c7ad" },
+      { "name": "Warm White", "hex": "#e8e0d2" }
+    ],
+    "sizes": {
+      "women": ["5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"],
+      "men": ["7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11"]
+    },
+    "unavailableSizes": [],
+    "description": "Washed organic cotton canvas paired with a supportive sugarcane-based sole for laid-back everyday wear."
+  },
+  {
+    "id": "storm-boot",
+    "name": "Storm Boot",
+    "category": "men",
+    "tags": ["bestsellers", "travel"],
+    "badge": null,
+    "price": 135,
+    "colorName": "Forest Green",
+    "colorHex": "#3a4d3f",
+    "colorNote": "Water-repellent",
+    "colors": [
+      { "name": "Forest Green", "hex": "#3a4d3f", "note": "Water-repellent" },
+      { "name": "Charcoal", "hex": "#5b5658" },
+      { "name": "Stone", "hex": "#a89f94" }
+    ],
+    "sizes": {
+      "women": ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"],
+      "men": ["7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12"]
+    },
+    "unavailableSizes": ["11.5"],
+    "description": "Weather-shielded merino wool boot with a cushioned collar and high-traction sole built for wet mornings."
+  }
+]

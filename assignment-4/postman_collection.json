@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "Stride E-Commerce API (Assignment 4)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products" }
+        },
+        {
+          "name": "Get Product By Slug",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products/everyday-slip-on" }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories" }
+        },
+        {
+          "name": "Get Category By Slug",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/women" }
+        }
+      ]
+    },
+    {
+      "name": "Shop",
+      "item": [
+        {
+          "name": "Home Data",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/shop/home" }
+        },
+        {
+          "name": "Filter & Search Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/shop/products?filter=men&search=trail&page=1" }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get Recent Orders",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders" }
+        },
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hafsa Tariq\",\n  \"email\": \"hafsa@example.com\",\n  \"phone\": \"0300-1234567\",\n  \"address\": \"House 12, Street 4, Lahore\",\n  \"items\": [\n    { \"slug\": \"everyday-slip-on\", \"colorName\": \"Warm White\", \"colorHex\": \"#e8e0d2\", \"sizeGroup\": \"women\", \"size\": \"8\", \"quantity\": 1 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/orders"
+          }
+        }
+      ]
+    }
+  ]
+}

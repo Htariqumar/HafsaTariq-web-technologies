@@ -1,0 +1,105 @@
+<%
+  const catSlug = product.category && product.category.slug ? product.category.slug : 'women';
+  const catLabel = catSlug === 'men' ? "Men's" : "Women's";
+%>
+<main id="product-detail-page" class="mx-3 mt-2">
+  <script id="product-data" type="application/json"><%- JSON.stringify(product).replace(/</g, '\\u003c') %></script>
+
+  <nav class="flex gap-2 px-2 py-4 text-sm text-stone-600">
+    <a href="/" class="hover:underline">Home</a>
+    <span>/</span>
+    <a id="product-breadcrumb-category" href="/shop/category/<%= catSlug %>" class="hover:underline"><%= catLabel %></a>
+    <span>/</span>
+    <span id="product-breadcrumb-name" class="text-stone-900"><%= product.name %></span>
+  </nav>
+
+  <div class="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+
+    <!-- Images -->
+    <div class="grid grid-cols-2 gap-3">
+      <div id="product-hero-preview" class="col-span-2 flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-3xl bg-[#f5f5f4] p-4 md:p-6">
+        <div class="flex items-start justify-between">
+          <span id="product-badge" class="<%= product.badge ? '' : 'hidden ' %>rounded-full bg-white px-4 py-1.5 text-sm font-medium uppercase"><%= product.badge || '' %></span>
+          <span id="product-swatch-preview" class="h-8 w-8 rounded-full border border-stone-300 shadow-sm" style="background-color: <%= product.colorHex %>;"></span>
+        </div>
+        <div class="flex flex-1 items-center justify-center py-2">
+          <img src="<%= product.image || '/images/products/' + product.slug + '.jpg' %>" alt="<%= product.name %>" class="max-h-72 w-full object-contain">
+        </div>
+        <p id="product-preview-caption" class="font-mono text-xs uppercase tracking-widest text-stone-600"><%= product.name %> · <%= product.colorName %></p>
+      </div>
+      <div class="flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-[#f5f5f4] p-4">
+        <img src="/images/materials-stride.jpg" alt="Breathable natural knit" class="h-full w-full rounded-2xl object-cover">
+      </div>
+      <div class="flex aspect-square flex-col items-center justify-center gap-2 rounded-3xl bg-white p-6 text-center">
+        <i class="bi bi-feather text-3xl text-stone-700"></i>
+        <span class="font-mono text-xs uppercase tracking-widest text-stone-600">Cushioned Sole</span>
+        <p class="text-xs text-stone-500">Lightweight bio-foam support built for all-day wear.</p>
+      </div>
+    </div>
+
+    <!-- Details card -->
+    <section class="rounded-3xl bg-white p-5 md:p-8 lg:sticky lg:top-32">
+      <h1 id="product-title" class="font-serif text-3xl leading-tight md:text-4xl"><%= product.name %></h1>
+      <p class="mt-3 font-mono text-sm tracking-wide text-stone-600 uppercase">Also available in: <button id="switch-size-group-link" type="button" class="cursor-pointer underline">Men's sizes</button></p>
+
+      <div class="mt-6 flex items-center gap-3">
+        <span id="product-price" class="text-2xl font-semibold">$<%= product.price %></span>
+        <span id="shipping-pill" class="<%= product.price < 75 ? 'hidden ' : '' %>rounded-full bg-[#e0dacf] px-3 py-1 text-sm font-medium italic">+ Free shipping</span>
+      </div>
+
+      <p id="product-description" class="mt-6 leading-relaxed text-stone-700"><%= product.description %></p>
+
+      <p class="mt-10 mb-3 font-mono text-sm uppercase">
+        Color: <strong id="selected-color-name"><%= product.colorName %></strong>
+        <span id="selected-color-note" class="text-stone-500 normal-case"><%= product.colorNote ? `(${product.colorNote})` : '' %></span>
+      </p>
+      <div id="color-swatches" class="flex flex-wrap gap-3"></div>
+
+      <div class="mt-8 mb-4 flex gap-6 font-mono text-sm uppercase">
+        <button type="button" data-size-group="women" class="size-tab cursor-pointer border-b border-stone-900 pb-1 text-stone-900">Women's sizes</button>
+        <button type="button" data-size-group="men" class="size-tab cursor-pointer border-b border-transparent pb-1 text-stone-500">Men's sizes</button>
+      </div>
+
+      <div id="size-grid" class="grid grid-cols-5 gap-2 md:grid-cols-7"></div>
+      <p id="size-error" class="mt-2 hidden text-sm text-rose-700"></p>
+
+      <p class="mt-5 text-sm text-stone-700">This style fits true to size for most people.</p>
+
+      <label for="qty" class="mt-10 mb-3 block font-mono text-sm uppercase">Quantity</label>
+      <div class="inline-flex items-center rounded-full border border-stone-300">
+        <button id="qty-decrease" type="button" class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-xl hover:bg-stone-100" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+        <input id="qty" type="number" min="1" max="20" value="1" class="qty-input w-12 bg-transparent text-center text-lg font-medium outline-none">
+        <button id="qty-increase" type="button" class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-xl hover:bg-stone-100" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+      </div>
+
+      <button id="detail-add-to-cart" type="button" class="mt-6 w-full cursor-pointer rounded-full bg-stone-900 py-4 font-semibold text-white uppercase hover:bg-stone-700">Add to Cart</button>
+      <p id="detail-cart-feedback" class="mt-3 hidden text-center text-sm font-medium text-emerald-800"></p>
+      <p class="mt-4 text-center text-sm">Free shipping on orders over $75</p>
+    </section>
+
+  </div>
+
+  <!-- Product details section -->
+  <section class="mt-3 mb-3 grid gap-10 rounded-3xl bg-white p-5 md:p-8 lg:grid-cols-2 lg:items-center">
+    <div class="aspect-[3/2] overflow-hidden rounded-2xl bg-stone-200">
+      <img src="/images/materials-stride.jpg" alt="Natural and recycled footwear materials" class="h-full w-full object-cover">
+    </div>
+
+    <div class="flex flex-col gap-10">
+      <div>
+        <h2 class="mb-3 font-semibold uppercase">The details</h2>
+        <p class="leading-relaxed text-stone-700">Made to keep moving. This shoe has a clean, simple shape that looks good with everything and feels light on every step.</p>
+      </div>
+
+      <div>
+        <h2 class="mb-3 font-semibold uppercase">Made better</h2>
+        <p class="leading-relaxed text-stone-700">The upper is a soft, breathable knit made with natural and recycled fibres. A cushioned insole keeps your feet comfortable through long days, with no break-in time needed.</p>
+      </div>
+
+      <div>
+        <h2 class="mb-3 font-semibold uppercase">Wash &amp; care</h2>
+        <p class="leading-relaxed text-stone-700">Easy to look after. Take out the insoles, wash the shoes gently, and let everything air dry before wearing them again.</p>
+      </div>
+    </div>
+  </section>
+</main>

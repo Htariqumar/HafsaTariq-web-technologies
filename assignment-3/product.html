@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product | Stride</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1917'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-size='18' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="dist/output.css">
+  <script src="script.js" defer></script>
+</head>
+<body class="bg-[#ece9e3] text-stone-900">
+
+  <!-- Announcement bar -->
+  <div class="sticky top-0 z-40 flex h-10 items-center justify-center bg-stone-900 text-xs text-white md:text-sm">
+    <p>Free shipping on orders over $75</p>
+  </div>
+
+  <!-- Header -->
+  <header class="group sticky top-10 z-30 p-3">
+    <input type="checkbox" id="menu-toggle" class="hidden">
+
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center rounded-2xl bg-white px-4 shadow-sm md:flex md:justify-between md:px-6">
+
+      <!-- Hamburger (phone only) -->
+      <label for="menu-toggle" class="cursor-pointer text-2xl md:hidden" aria-label="Menu">
+        <i class="bi bi-list group-has-[:checked]:hidden"></i>
+        <i class="bi bi-x hidden group-has-[:checked]:inline"></i>
+      </label>
+
+      <a href="index.html" class="py-3 text-2xl font-bold md:py-0">Stride</a>
+
+      <!-- Nav: dropdown panel on phone, normal row on tablet and desktop -->
+      <nav class="absolute inset-x-3 top-full hidden flex-col gap-1 rounded-2xl bg-white p-4 text-base font-medium uppercase shadow-lg group-has-[:checked]:flex md:static md:flex md:flex-row md:gap-8 md:rounded-none md:bg-transparent md:p-0 md:text-sm md:shadow-none">
+        <a href="index.html?filter=new#products" class="block py-3 md:py-5">New Arrivals</a>
+        <a href="index.html?filter=all#products" class="block py-3 md:py-5">Shop All</a>
+
+        <!-- Men menu -->
+        <div class="group/item">
+          <a href="index.html?filter=men#products" class="block py-3 md:py-5">Men</a>
+          <div class="absolute inset-x-0 top-full -mt-3 hidden bg-[#ece9e3] px-3 pt-3 pb-10 text-sm font-normal normal-case md:group-hover/item:block">
+            <div class="rounded-2xl bg-[#e0dacf] py-5 text-center font-medium">Men's</div>
+            <div class="flex flex-wrap gap-x-16 gap-y-8 pt-10">
+              <ul class="space-y-6 font-semibold uppercase">
+                <li><a href="index.html?filter=new#products">New Arrivals</a></li>
+                <li><a href="index.html?filter=all#products">Bestsellers</a></li>
+                <li><a href="index.html?filter=men#products">Men's Picks</a></li>
+              </ul>
+              <div>
+                <h3 class="mb-6 font-semibold uppercase">Men's Shoes</h3>
+                <ul class="space-y-3 text-stone-600">
+                  <li class="hover:text-stone-900"><a href="index.html?filter=men#products">Shop All</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=breeze-sneaker">Sneakers</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=everyday-slip-on">Slip-Ons</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=trail-walker">Trail</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=cloud-runner">Active</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=storm-boot">All-Weather</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Women menu -->
+        <div class="group/item">
+          <a href="index.html?filter=women#products" class="block py-3 md:py-5">Women</a>
+          <div class="absolute inset-x-0 top-full -mt-3 hidden bg-[#ece9e3] px-3 pt-3 pb-10 text-sm font-normal normal-case md:group-hover/item:block">
+            <div class="rounded-2xl bg-[#e0dacf] py-5 text-center font-medium">Women's</div>
+            <div class="flex flex-wrap gap-x-16 gap-y-8 pt-10">
+              <ul class="space-y-6 font-semibold uppercase">
+                <li><a href="index.html?filter=new#products">New Arrivals</a></li>
+                <li><a href="index.html?filter=women#products">Women's Picks</a></li>
+              </ul>
+              <div>
+                <h3 class="mb-6 font-semibold uppercase">Women's Shoes</h3>
+                <ul class="space-y-3 text-stone-600">
+                  <li class="hover:text-stone-900"><a href="index.html?filter=women#products">Shop All</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=dash-lite">Trainers</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=breeze-sneaker">Sneakers</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=city-loafer">Loafers</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=weekend-canvas">Canvas</a></li>
+                  <li class="hover:text-stone-900"><a href="product.html?id=everyday-slip-on">Slip-Ons</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Icons -->
+      <div class="flex items-center justify-self-end gap-4">
+        <a href="index.html#products" aria-label="Search"><i class="bi bi-search text-xl"></i></a>
+        <a href="cart.html" aria-label="Cart" class="relative inline-flex items-center gap-1.5 rounded-full py-1 hover:text-stone-600">
+          <i class="bi bi-bag text-xl"></i>
+          <span id="cart-count" class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-stone-900 px-1.5 text-xs font-semibold text-white">0</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Product details -->
+  <main id="product-detail-page" class="mx-3 mt-2">
+
+    <nav class="flex gap-2 px-2 py-4 text-sm text-stone-600">
+      <a href="index.html" class="hover:underline">Home</a>
+      <span>/</span>
+      <a id="product-breadcrumb-category" href="index.html#products" class="hover:underline">Shoes</a>
+      <span>/</span>
+      <span id="product-breadcrumb-name" class="text-stone-900">Loading...</span>
+    </nav>
+
+    <div class="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+
+      <!-- Images -->
+      <div class="grid grid-cols-2 gap-3">
+        <div id="product-hero-preview" class="col-span-2 flex aspect-[4/3] flex-col justify-between rounded-3xl bg-stone-200 p-4 md:p-6">
+          <div class="flex items-start justify-between">
+            <span id="product-badge" class="rounded-full bg-white px-4 py-1.5 text-sm font-medium uppercase">New</span>
+            <span id="product-swatch-preview" class="h-8 w-8 rounded-full border border-white/70 shadow-sm"></span>
+          </div>
+          <div class="flex flex-1 items-center justify-center">
+            <i class="bi bi-stars text-4xl text-stone-500/40"></i>
+          </div>
+          <p id="product-preview-caption" class="font-mono text-xs uppercase tracking-widest text-stone-600">Everyday Comfort</p>
+        </div>
+        <div class="flex aspect-square items-center justify-center rounded-3xl bg-stone-200 text-xs font-mono uppercase tracking-widest text-stone-500">Breathable Knit</div>
+        <div class="flex aspect-square items-center justify-center rounded-3xl bg-stone-200 text-xs font-mono uppercase tracking-widest text-stone-500">Cushioned Sole</div>
+      </div>
+
+      <!-- Details card -->
+      <section class="rounded-3xl bg-white p-5 md:p-8 lg:sticky lg:top-32">
+        <h1 id="product-title" class="font-serif text-3xl leading-tight md:text-4xl">Loading...</h1>
+        <p class="mt-3 font-mono text-sm tracking-wide text-stone-600 uppercase">Also available in: <button id="switch-size-group-link" type="button" class="cursor-pointer underline">Men's sizes</button></p>
+
+        <div class="mt-6 flex items-center gap-3">
+          <span id="product-price" class="text-2xl font-semibold">$75</span>
+          <span id="shipping-pill" class="rounded-full bg-[#e0dacf] px-3 py-1 text-sm font-medium italic">+ Free shipping</span>
+        </div>
+
+        <p id="product-description" class="mt-6 leading-relaxed text-stone-700"></p>
+
+        <p class="mt-10 mb-3 font-mono text-sm uppercase">
+          Color: <strong id="selected-color-name">Warm White</strong>
+          <span id="selected-color-note" class="text-stone-500 normal-case"></span>
+        </p>
+        <div id="color-swatches" class="flex flex-wrap gap-3"></div>
+
+        <div class="mt-8 mb-4 flex gap-6 font-mono text-sm uppercase">
+          <button type="button" data-size-group="women" class="size-tab cursor-pointer border-b border-stone-900 pb-1 text-stone-900">Women's sizes</button>
+          <button type="button" data-size-group="men" class="size-tab cursor-pointer border-b border-transparent pb-1 text-stone-500">Men's sizes</button>
+        </div>
+
+        <div id="size-grid" class="grid grid-cols-5 gap-2 md:grid-cols-7"></div>
+        <p id="size-error" class="mt-2 hidden text-sm text-rose-700"></p>
+
+        <p class="mt-5 text-sm text-stone-700">This style fits true to size for most people.</p>
+
+        <label for="qty" class="mt-10 mb-3 block font-mono text-sm uppercase">Quantity</label>
+        <div class="inline-flex items-center rounded-full border border-stone-300">
+          <button id="qty-decrease" type="button" class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-xl hover:bg-stone-100" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+          <input id="qty" type="number" min="1" max="20" value="1" class="qty-input w-12 bg-transparent text-center text-lg font-medium outline-none">
+          <button id="qty-increase" type="button" class="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-xl hover:bg-stone-100" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+        </div>
+
+        <button id="detail-add-to-cart" type="button" class="mt-6 w-full cursor-pointer rounded-full bg-stone-900 py-4 font-semibold text-white uppercase hover:bg-stone-700">Add to Cart</button>
+        <p id="detail-cart-feedback" class="mt-3 hidden text-center text-sm font-medium text-emerald-800"></p>
+        <p class="mt-4 text-center text-sm">Free shipping on orders over $75</p>
+      </section>
+
+    </div>
+
+    <!-- Product details section -->
+    <section class="mt-3 mb-3 grid gap-10 rounded-3xl bg-white p-5 md:p-8 lg:grid-cols-2 lg:items-center">
+      <div class="flex aspect-[3/2] items-center justify-center rounded-2xl bg-stone-200 font-mono text-xs uppercase tracking-widest text-stone-500">Natural &amp; Recycled Materials</div>
+
+      <div class="flex flex-col gap-10">
+        <div>
+          <h2 class="mb-3 font-semibold uppercase">The details</h2>
+          <p class="leading-relaxed text-stone-700">Made to keep moving. This shoe has a clean, simple shape that looks good with everything and feels light on every step.</p>
+        </div>
+
+        <div>
+          <h2 class="mb-3 font-semibold uppercase">Made better</h2>
+          <p class="leading-relaxed text-stone-700">The upper is a soft, breathable knit made with natural and recycled fibres. A cushioned insole keeps your feet comfortable through long days, with no break-in time needed.</p>
+        </div>
+
+        <div>
+          <h2 class="mb-3 font-semibold uppercase">Wash &amp; care</h2>
+          <p class="leading-relaxed text-stone-700">Easy to look after. Take out the insoles, wash the shoes gently, and let everything air dry before wearing them again.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-3 flex flex-col gap-12 bg-stone-900 px-6 py-12 text-white md:gap-16 md:px-12 md:py-16">
+    <div class="grid gap-10 lg:grid-cols-2">
+      <div>
+        <h4 class="mb-8 font-mono text-xs uppercase tracking-widest">Subscribe to our emails</h4>
+        <form id="newsletter-form" class="flex max-w-md items-center rounded-full bg-white py-2 pr-3 pl-5" novalidate>
+          <input id="newsletter-email" type="email" placeholder="Email Address" class="min-w-0 flex-1 bg-transparent py-2 text-stone-900 outline-none">
+          <button type="submit" class="cursor-pointer px-4 text-sm font-semibold text-stone-900 uppercase">Sign up</button>
+        </form>
+        <p id="newsletter-feedback" class="mt-2 hidden text-xs"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-6 md:grid-cols-3">
+        <div>
+          <h4 class="mb-8 font-mono text-xs uppercase tracking-widest">Help</h4>
+          <ul class="space-y-4 text-sm">
+            <li><a href="cart.html" class="hover:underline">View Cart &amp; Checkout</a></li>
+            <li><a href="#" class="hover:underline">help@stride.example</a></li>
+            <li><a href="#" class="hover:underline">Returns / Exchanges</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="mb-8 font-mono text-xs uppercase tracking-widest">Shop</h4>
+          <ul class="space-y-4 text-sm">
+            <li><a href="index.html?filter=men#products" class="hover:underline">Men's Shoes</a></li>
+            <li><a href="index.html?filter=women#products" class="hover:underline">Women's Shoes</a></li>
+            <li><a href="index.html?filter=new#products" class="hover:underline">New Arrivals</a></li>
+            <li><a href="index.html#products" class="hover:underline">All Shoes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="mb-8 font-mono text-xs uppercase tracking-widest">Company</h4>
+          <ul class="space-y-4 text-sm">
+            <li><a href="#" class="hover:underline">Our Story</a></li>
+            <li><a href="#" class="hover:underline">Materials</a></li>
+            <li><a href="#" class="hover:underline">Shoe Care</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="border-t border-stone-700 pt-6 text-xs text-stone-400">© 2026 Stride. Student project for web technologies, not a real store.</p>
+  </footer>
+
+  <!-- Toast notification -->
+  <div id="cart-toast" class="pointer-events-none fixed right-4 bottom-4 z-50 translate-y-4 rounded-2xl bg-stone-900 px-5 py-3 text-sm text-white opacity-0 shadow-xl transition duration-200">
+    <div class="flex items-center gap-3">
+      <i class="bi bi-check-circle-fill text-emerald-400"></i>
+      <span id="cart-toast-text">Added to cart</span>
+      <a href="cart.html" class="pointer-events-auto underline hover:text-stone-300">View Cart</a>
+    </div>
+  </div>
+
+</body>
+</html>
