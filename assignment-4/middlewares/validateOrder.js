@@ -26,7 +26,7 @@ function validateOrder(req, res, next) {
   }
 
   const bodyItems = Array.isArray(req.body.items) ? req.body.items : null;
-  const cookieItems = Array.isArray(res.locals.cart) ? res.locals.cart : [];
+  const cookieItems = Array.isArray(req.cart) ? req.cart : [];
   const items = bodyItems && bodyItems.length > 0 ? bodyItems : cookieItems;
 
   if (!items || items.length === 0) {
@@ -37,8 +37,7 @@ function validateOrder(req, res, next) {
     if (req.originalUrl.startsWith('/api')) {
       return res.status(400).json({ msg: 'Validation failed', errors });
     }
-    req.flash('error', Object.values(errors)[0]);
-    return res.redirect('/cart');
+    return res.status(400).send(Object.values(errors)[0]);
   }
 
   req.validatedCustomer = { name, email, phone, address };

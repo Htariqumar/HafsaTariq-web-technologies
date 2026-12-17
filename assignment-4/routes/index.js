@@ -1,26 +1,17 @@
 const express = require('express');
+const path = require('path');
 const router = express.Router();
-const Product = require('../models/Product');
+
+const publicDir = path.join(__dirname, '../public');
 
 // Home page route
-router.get('/', async (req, res, next) => {
-  try {
-    const allowedFilters = ['all', 'new', 'men', 'women'];
-    const activeFilter = allowedFilters.includes(req.query.filter) ? req.query.filter : 'all';
+router.get('/', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
 
-    const products = await Product.find()
-      .populate('category', 'name slug')
-      .sort('createdAt')
-      .lean();
-
-    res.render('index', {
-      title: 'Stride | Comfortable Everyday Shoes',
-      products,
-      activeFilter
-    });
-  } catch (err) {
-    next(err);
-  }
+// Login / Signup page route
+router.get('/login', (req, res) => {
+  res.sendFile(path.join(publicDir, 'login.html'));
 });
 
 module.exports = router;

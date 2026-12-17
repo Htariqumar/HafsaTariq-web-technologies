@@ -1,9 +1,11 @@
 const mongoose = require('mongoose');
 const config = require('config');
+const bcrypt = require('bcryptjs');
 const connectDB = require('./config/db');
 const Category = require('./models/Category');
 const Product = require('./models/Product');
 const Order = require('./models/Order');
+const User = require('./models/User');
 
 const MONGO_URI = config.get('mongoURI');
 
@@ -224,7 +226,16 @@ async function seed() {
     await Order.deleteMany({});
     await Product.deleteMany({});
     await Category.deleteMany({});
-    console.log('Cleared existing orders, products, and categories.');
+    await User.deleteMany({});
+    console.log('Cleared existing orders, products, categories, and users.');
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash('password123', salt);
+    await User.create({
+      fullName: 'Hafsa Tariq',
+      email: 'hafsa@example.com',
+      passwordHash
+    });
 
     const categoryMap = {};
     for (const cat of categories) {
@@ -240,7 +251,7 @@ async function seed() {
 
     await Product.insertMany(productDocs);
 
-    console.log(`Seeded ${categories.length} categories and ${productDocs.length} products.`);
+    console.log(`Seeded ${categories.length} categories, ${productDocs.length} products, and demo user (hafsa@example.com / password123).`);
     await mongoose.disconnect();
     process.exit(0);
   } catch (err) {

@@ -4,5 +4,5 @@
     "__format": "json"
   },
   "mongoURI": "STRIDE_MONGO_URI",
-  "sessionSecret": "STRIDE_SESSION_SECRET"
+  "jwtSecret": "STRIDE_JWT_SECRET"
 }

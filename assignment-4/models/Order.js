@@ -57,6 +57,11 @@ const OrderSchema = new mongoose.Schema(
       required: true,
       unique: true
     },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true
+    },
     customer: {
       name: { type: String, required: true, trim: true },
       email: { type: String, required: true, trim: true, lowercase: true },
@@ -95,7 +100,7 @@ const OrderSchema = new mongoose.Schema(
  * Resolve cart items against Product documents in MongoDB, compute totals on the server,
  * and persist a new Order document.
  */
-OrderSchema.statics.createFromCart = async function (customer, rawItems) {
+OrderSchema.statics.createFromCart = async function (customer, rawItems, userId) {
   const Product = mongoose.model('Product');
   const resolvedItems = [];
   let subtotal = 0;
@@ -145,6 +150,7 @@ OrderSchema.statics.createFromCart = async function (customer, rawItems) {
 
   return this.create({
     orderNumber,
+    user: userId,
     customer,
     items: resolvedItems,
     subtotal,

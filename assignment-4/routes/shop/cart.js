@@ -1,5 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const path = require('path');
 const router = express.Router();
 const Product = require('../../models/Product');
 
@@ -80,19 +81,18 @@ async function addItemToCart(req, res, slugOrId, options = {}) {
   return { cart, ...summarizeCart(cart), addedName: product.name };
 }
 
-// Render Cart & Checkout page
+// Serve Cart & Checkout page
 router.get('/', (req, res) => {
-  const cart = readCart(req);
-  const summary = summarizeCart(cart);
-
-  res.render('shop/cart', {
-    title: 'Cart & Checkout | Stride',
-    cartItems: cart,
-    ...summary
-  });
+  res.sendFile(path.join(__dirname, '../../public/cart.html'));
 });
 
-// Add item (JSON API style for JS fetch)
+// Return current cart + summary as JSON
+router.get('/data', (req, res) => {
+  const cart = readCart(req);
+  res.json({ cart, ...summarizeCart(cart) });
+});
+
+// Add item (JSON API for JS fetch)
 router.post('/add', async (req, res, next) => {
   try {
     const slugOrId = req.body.slug || req.body.id || req.body.productId;
@@ -106,15 +106,13 @@ router.post('/add', async (req, res, next) => {
   }
 });
 
-// Add item (GET link support, matching sample web-app pattern)
+// Add item (GET link support)
 router.get('/add/:id', async (req, res, next) => {
   try {
     const result = await addItemToCart(req, res, req.params.id, req.query);
     if (result.error) {
-      req.flash('error', result.error);
       return res.redirect('/shop');
     }
-    req.flash('success', `Added ${result.addedName} to cart.`);
     return res.redirect(req.get('Referrer') || '/cart');
   } catch (err) {
     return next(err);
@@ -151,7 +149,6 @@ router.post('/remove/:id', (req, res) => {
   const target = req.params.id;
   const cart = readCart(req).filter((item) => item.key !== target && item.id !== target && item.productId !== target);
   writeCart(res, cart);
-  req.flash('success', 'Item removed from cart.');
   res.redirect('/cart');
 });
 
@@ -161,7 +158,6 @@ router.post('/clear', (req, res) => {
   if (req.headers.accept && req.headers.accept.includes('application/json')) {
     return res.json({ cart: [], itemCount: 0, subtotal: 0, shipping: 0, total: 0 });
   }
-  req.flash('success', 'Cart cleared.');
   return res.redirect('/cart');
 });
 

@@ -1,8 +1,6 @@
 const express = require('express');
-const expressLayouts = require('express-ejs-layouts');
 const config = require('config');
 const path = require('path');
-const session = require('express-session');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 
@@ -13,13 +11,14 @@ const logger = require('./middlewares/logger');
 const globalMiddleware = require('./middlewares/global');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
-// Storefront Routes
+// Page Routes
 const indexRoutes = require('./routes/index');
 const shopRoutes = require('./routes/shop/index');
 const cartRoutes = require('./routes/shop/cart');
 const checkoutRoutes = require('./routes/shop/checkout');
 
 // API Routes
+const apiAuthRoutes = require('./routes/api/auth');
 const apiProductRoutes = require('./routes/api/products');
 const apiCategoryRoutes = require('./routes/api/categories');
 const apiOrderRoutes = require('./routes/api/orders');
@@ -33,37 +32,25 @@ connectDB().catch((err) => {
   console.error('MongoDB connection error:', err.message);
 });
 
-// View Engine (EJS + Layouts)
-app.use(expressLayouts);
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
-app.set('layout', 'layout');
-
 // Core Middlewares
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
 app.use(cookieParser());
-app.use(
-  session({
-    secret: config.has('sessionSecret') ? config.get('sessionSecret') : 'stride-secret',
-    resave: false,
-    saveUninitialized: false
-  })
-);
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Custom Middlewares
 app.use(logger);
 app.use(globalMiddleware);
 
-// Mount Storefront Routes
+// Mount Page Routes
 app.use('/', indexRoutes);
 app.use('/cart', cartRoutes);
 app.use('/checkout', checkoutRoutes);
 app.use('/', shopRoutes);
 
 // Mount API Routes
+app.use('/api/auth', apiAuthRoutes);
 app.use('/api/products', apiProductRoutes);
 app.use('/api/categories', apiCategoryRoutes);
 app.use('/api/orders', apiOrderRoutes);

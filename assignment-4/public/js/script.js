@@ -1,4 +1,4 @@
-// Stride Full-Stack Client Script (connects EJS views with Express APIs & Cart routes)
+// Stride Full-Stack Client Script (connects static HTML pages with Express APIs & Cart routes)
 
 const FREE_SHIPPING_THRESHOLD = 75;
 const FLAT_SHIPPING_FEE = 8;
@@ -54,22 +54,138 @@ function showCartToast(message) {
   }, 2600);
 }
 
+const AUTH_TOKEN_KEY = 'stride_token';
+const AUTH_USER_KEY = 'stride_user';
+
+function getAuthToken() {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function getAuthUser() {
+  try {
+    const raw = localStorage.getItem(AUTH_USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveAuthSession(token, user) {
+  try {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function clearAuthSession() {
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(AUTH_USER_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function renderHeaderAuth() {
+  const container = document.getElementById('header-auth-controls');
+  if (!container) return;
+
+  const user = getAuthUser();
+  const token = getAuthToken();
+
+  if (user && token) {
+    const firstName = String(user.fullName || user.email || 'Account').split(' ')[0];
+    container.innerHTML = `
+      <span class="hidden text-xs font-medium text-stone-600 md:inline">Hi, ${escapeHtml(firstName)}</span>
+      <button id="header-logout-btn" type="button" class="cursor-pointer rounded-full border border-stone-300 px-3 py-1 text-xs font-semibold uppercase text-stone-700 transition hover:border-stone-900 hover:text-stone-900">
+        Logout
+      </button>
+    `;
+    const logoutBtn = document.getElementById('header-logout-btn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        clearAuthSession();
+        try {
+          await fetch('/api/auth/logout', { method: 'POST' });
+        } catch {
+          // Ignore network errors on logout
+        }
+        renderHeaderAuth();
+        updateCheckoutAuthGate();
+      });
+    }
+  } else {
+    container.innerHTML = `
+      <a href="/login" class="rounded-full border border-stone-300 px-3.5 py-1 text-xs font-semibold uppercase text-stone-800 transition hover:border-stone-900">
+        Login
+      </a>
+    `;
+  }
+}
+
+function updateCheckoutAuthGate() {
+  const gate = document.getElementById('checkout-auth-gate');
+  const checkoutForm = document.getElementById('checkout-form');
+  const confirmationEl = document.getElementById('order-confirmation');
+  if (!gate || !checkoutForm) return;
+  if (confirmationEl && !confirmationEl.classList.contains('hidden')) return;
+
+  const user = getAuthUser();
+  const token = getAuthToken();
+  const isLoggedIn = Boolean(user && token);
+
+  gate.classList.toggle('hidden', isLoggedIn);
+  checkoutForm.classList.toggle('hidden', !isLoggedIn);
+
+  if (isLoggedIn) {
+    const nameInput = document.getElementById('checkout-name');
+    const emailInput = document.getElementById('checkout-email');
+    if (nameInput && !nameInput.value && user.fullName) nameInput.value = user.fullName;
+    if (emailInput && !emailInput.value && user.email) emailInput.value = user.email;
+  }
+}
+
 async function postJson(url, payload = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json'
+  };
+  const token = getAuthToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(url, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json'
-    },
+    headers,
     body: JSON.stringify(payload)
   });
   const data = await response.json();
   if (!response.ok) {
     const err = new Error(data.msg || 'Request failed');
+    err.status = response.status;
     err.data = data;
     throw err;
   }
   return data;
+}
+
+async function syncCartFromServer() {
+  try {
+    const response = await fetch('/cart/data');
+    if (!response.ok) return;
+    const data = await response.json();
+    cart = data.cart || [];
+    updateCartBadge(data.itemCount);
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 async function addToCartRequest(payload) {
@@ -79,8 +195,6 @@ async function addToCartRequest(payload) {
   showCartToast(`Added ${data.addedName || 'item'} to cart`);
   return data;
 }
-
-// --- Home Page: API Filtering & Add to Cart ---
 
 function createProductCardMarkup(product) {
   const badgeMarkup = product.badge
@@ -113,6 +227,32 @@ function createProductCardMarkup(product) {
     </article>
   `;
 }
+
+function initProductGridHandlers() {
+  document.addEventListener('click', async (e) => {
+    const button = e.target.closest('.add-to-cart-btn');
+    if (!button) return;
+
+    const slug = button.dataset.addId;
+    if (!slug) return;
+
+    try {
+      await addToCartRequest({ slug, quantity: 1 });
+      button.textContent = 'Added ✓';
+      button.classList.add('bg-emerald-800');
+      button.classList.remove('bg-stone-900');
+      setTimeout(() => {
+        button.textContent = 'Add to Cart';
+        button.classList.remove('bg-emerald-800');
+        button.classList.add('bg-stone-900');
+      }, 1000);
+    } catch (err) {
+      console.error(err);
+    }
+  });
+}
+
+// --- Home Page (/) ---
 
 function updateFilterButtons() {
   document.querySelectorAll('.filter-btn').forEach((btn) => {
@@ -170,41 +310,21 @@ async function loadFilteredProducts() {
     grid.innerHTML = list.map((p) => createProductCardMarkup(p)).join('');
   } catch (err) {
     console.error(err);
+    if (countLabel) countLabel.textContent = 'Unable to load products';
   }
-}
-
-function initProductGridHandlers() {
-  document.addEventListener('click', async (e) => {
-    const button = e.target.closest('.add-to-cart-btn');
-    if (!button) return;
-
-    const slug = button.dataset.addId;
-    if (!slug) return;
-
-    try {
-      await addToCartRequest({ slug, quantity: 1 });
-      button.textContent = 'Added ✓';
-      button.classList.add('bg-emerald-800');
-      button.classList.remove('bg-stone-900');
-      setTimeout(() => {
-        button.textContent = 'Add to Cart';
-        button.classList.remove('bg-emerald-800');
-        button.classList.add('bg-stone-900');
-      }, 1000);
-    } catch (err) {
-      console.error(err);
-    }
-  });
 }
 
 function initHomePage() {
   const grid = document.getElementById('product-grid');
   if (!grid) return;
 
-  activeFilter = grid.dataset.initialFilter || 'all';
-  if (activeFilter !== 'all') {
-    loadFilteredProducts();
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialFilter = urlParams.get('filter');
+  if (initialFilter && ['all', 'new', 'men', 'women'].includes(initialFilter)) {
+    activeFilter = initialFilter;
   }
+
+  loadFilteredProducts();
 
   const filterContainer = document.getElementById('category-filters');
   if (filterContainer) {
@@ -217,7 +337,7 @@ function initHomePage() {
   }
 
   document.querySelectorAll('[data-nav-filter]').forEach((link) => {
-    link.addEventListener('click', (e) => {
+    link.addEventListener('click', () => {
       const href = link.getAttribute('href') || '';
       if (!href.startsWith('#')) return;
       activeFilter = link.dataset.navFilter || 'all';
@@ -259,23 +379,154 @@ function initHomePage() {
   }
 }
 
+// --- Shop & Category Page (/shop, /shop/category/:slug) ---
+
+async function initShopPage() {
+  const shopPage = document.getElementById('shop-page');
+  if (!shopPage) return;
+
+  const headingEl = document.getElementById('shop-heading');
+  const breadcrumbEl = document.getElementById('shop-breadcrumb');
+  const countEl = document.getElementById('shop-count-label');
+  const gridEl = document.getElementById('shop-product-grid');
+  const paginationEl = document.getElementById('shop-pagination');
+  const searchForm = document.getElementById('shop-search-form');
+  const searchInput = document.getElementById('shop-search-input');
+
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  const categorySlug = pathParts[0] === 'shop' && pathParts[1] === 'category' ? pathParts[2] : null;
+  const params = new URLSearchParams(window.location.search);
+  const filter = categorySlug || params.get('filter') || 'all';
+  const search = params.get('search') || '';
+  const page = Math.max(parseInt(params.get('page'), 10) || 1, 1);
+
+  if (searchInput) searchInput.value = search;
+
+  const titleMap = {
+    all: 'All Shoes',
+    new: 'New Arrivals',
+    men: "Men's Shoes",
+    women: "Women's Shoes"
+  };
+  const label = titleMap[filter] || 'Shop Shoes';
+  document.title = `${label} | Stride`;
+  if (headingEl) headingEl.textContent = label;
+  if (breadcrumbEl) breadcrumbEl.textContent = label;
+
+  document.querySelectorAll('.shop-filter-pill').forEach((pill) => {
+    const isActive = pill.dataset.shopFilter === filter;
+    pill.classList.toggle('bg-stone-900', isActive);
+    pill.classList.toggle('text-white', isActive);
+    pill.classList.toggle('bg-[#ece9e3]', !isActive);
+    pill.classList.toggle('text-stone-700', !isActive);
+  });
+
+  async function loadShopResults(currentSearch, currentPage) {
+    const apiParams = new URLSearchParams();
+    if (filter !== 'all') apiParams.set('filter', filter);
+    if (currentSearch.trim()) apiParams.set('search', currentSearch.trim());
+    apiParams.set('page', String(currentPage));
+    apiParams.set('limit', '8');
+
+    try {
+      const response = await fetch(`/api/shop/products?${apiParams.toString()}`);
+      if (!response.ok) throw new Error('Failed to load shop products');
+      const data = await response.json();
+      const list = data.products || [];
+
+      if (countEl) {
+        countEl.textContent = `${data.total} ${data.total === 1 ? 'style' : 'styles'} available`;
+      }
+
+      if (list.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-[#ece9e3] p-10 text-center">
+            <p class="text-base font-medium text-stone-800">No shoes match your current filter.</p>
+            <a href="/shop" class="mt-4 inline-block rounded-full bg-stone-900 px-6 py-2.5 text-xs font-semibold uppercase text-white hover:bg-stone-700">Show All Shoes</a>
+          </div>
+        `;
+        if (paginationEl) paginationEl.classList.add('hidden');
+        return;
+      }
+
+      gridEl.innerHTML = list.map((p) => createProductCardMarkup(p)).join('');
+
+      if (paginationEl && data.totalPages > 1) {
+        const basePath = categorySlug ? `/shop/category/${categorySlug}` : '/shop';
+        const makePageHref = (p) => {
+          const nextParams = new URLSearchParams();
+          if (!categorySlug && filter !== 'all') nextParams.set('filter', filter);
+          if (currentSearch.trim()) nextParams.set('search', currentSearch.trim());
+          nextParams.set('page', String(p));
+          return `${basePath}?${nextParams.toString()}`;
+        };
+
+        let linksHtml = '';
+        if (data.page > 1) {
+          linksHtml += `<a href="${makePageHref(data.page - 1)}" class="rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold uppercase hover:border-stone-900">Prev</a>`;
+        }
+        for (let i = 1; i <= data.totalPages; i++) {
+          const cls =
+            i === data.page
+              ? 'bg-stone-900 text-white'
+              : 'border border-stone-300 text-stone-700 hover:border-stone-900';
+          linksHtml += `<a href="${makePageHref(i)}" class="rounded-full px-3.5 py-2 text-xs font-semibold ${cls}">${i}</a>`;
+        }
+        if (data.page < data.totalPages) {
+          linksHtml += `<a href="${makePageHref(data.page + 1)}" class="rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold uppercase hover:border-stone-900">Next</a>`;
+        }
+
+        paginationEl.innerHTML = `
+          <p class="text-sm text-stone-600">Page <strong>${data.page}</strong> of <strong>${data.totalPages}</strong></p>
+          <div class="flex items-center gap-2">${linksHtml}</div>
+        `;
+        paginationEl.classList.remove('hidden');
+        paginationEl.classList.add('flex');
+      } else if (paginationEl) {
+        paginationEl.classList.add('hidden');
+      }
+    } catch (err) {
+      console.error(err);
+      if (countEl) countEl.textContent = 'Unable to load products';
+    }
+  }
+
+  if (searchForm && searchInput) {
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      loadShopResults(searchInput.value, 1);
+    });
+  }
+
+  loadShopResults(search, page);
+}
+
 // --- Product Detail Page (/product/:slug) ---
 
-function initProductDetailPage() {
+async function initProductDetailPage() {
   const pageRoot = document.getElementById('product-detail-page');
   if (!pageRoot) return;
 
-  const dataScript = document.getElementById('product-data');
-  if (!dataScript) return;
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  const urlParams = new URLSearchParams(window.location.search);
+  const requestedSlug =
+    (pathParts[0] === 'product' && pathParts[1]) || urlParams.get('id') || 'everyday-slip-on';
 
   let product;
   try {
-    product = JSON.parse(dataScript.textContent);
-  } catch {
+    const response = await fetch(`/api/shop/products/${encodeURIComponent(requestedSlug)}`);
+    if (!response.ok) throw new Error('Product not found');
+    product = await response.json();
+  } catch (err) {
+    console.error(err);
+    const titleEl = document.getElementById('product-title');
+    if (titleEl) titleEl.textContent = 'Product not found';
     return;
   }
 
   const catSlug = product.category && product.category.slug ? product.category.slug : 'women';
+  const catLabel = catSlug === 'men' ? "Men's" : "Women's";
+
   let selectedColor = (product.colors && product.colors[0]) || {
     name: product.colorName,
     hex: product.colorHex,
@@ -284,6 +535,14 @@ function initProductDetailPage() {
   let selectedSizeGroup = catSlug === 'men' ? 'men' : 'women';
   let selectedSize = null;
 
+  const titleEl = document.getElementById('product-title');
+  const breadcrumbCat = document.getElementById('product-breadcrumb-category');
+  const breadcrumbName = document.getElementById('product-breadcrumb-name');
+  const badgeEl = document.getElementById('product-badge');
+  const mainImgEl = document.getElementById('product-main-image');
+  const priceEl = document.getElementById('product-price');
+  const shippingPill = document.getElementById('shipping-pill');
+  const descEl = document.getElementById('product-description');
   const swatchesEl = document.getElementById('color-swatches');
   const colorNameEl = document.getElementById('selected-color-name');
   const colorNoteEl = document.getElementById('selected-color-note');
@@ -297,6 +556,29 @@ function initProductDetailPage() {
   const qtyIncrease = document.getElementById('qty-increase');
   const addBtn = document.getElementById('detail-add-to-cart');
   const feedbackEl = document.getElementById('detail-cart-feedback');
+
+  document.title = `${product.name} | Stride`;
+  if (titleEl) titleEl.textContent = product.name;
+  if (breadcrumbName) breadcrumbName.textContent = product.name;
+  if (breadcrumbCat) {
+    breadcrumbCat.textContent = catLabel;
+    breadcrumbCat.href = `/shop/category/${catSlug}`;
+  }
+  if (badgeEl) {
+    if (product.badge) {
+      badgeEl.textContent = product.badge;
+      badgeEl.classList.remove('hidden');
+    } else {
+      badgeEl.classList.add('hidden');
+    }
+  }
+  if (mainImgEl) {
+    mainImgEl.src = product.image || `/images/products/${product.slug}.jpg`;
+    mainImgEl.alt = product.name;
+  }
+  if (priceEl) priceEl.textContent = `$${product.price}`;
+  if (shippingPill) shippingPill.classList.toggle('hidden', product.price < FREE_SHIPPING_THRESHOLD);
+  if (descEl) descEl.textContent = product.description || '';
 
   function renderColors() {
     if (colorNameEl) colorNameEl.textContent = selectedColor.name;
@@ -601,18 +883,9 @@ function setFieldValidationUI(inputEl, errorEl, errorMessage) {
   }
 }
 
-function initCartPage() {
+async function initCartPage() {
   const cartPage = document.getElementById('cart-page');
   if (!cartPage) return;
-
-  const dataEl = document.getElementById('cart-initial-data');
-  if (dataEl) {
-    try {
-      cart = JSON.parse(dataEl.textContent) || [];
-    } catch {
-      cart = [];
-    }
-  }
 
   const itemsContainer = document.getElementById('cart-items-container');
   const clearBtn = document.getElementById('clear-cart-btn');
@@ -621,7 +894,17 @@ function initCartPage() {
   const confirmationEl = document.getElementById('order-confirmation');
   const confirmationDetailsEl = document.getElementById('order-confirmation-details');
 
+  await syncCartFromServer();
   renderCartPage();
+  updateCheckoutAuthGate();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const placedOrderNumber = urlParams.get('order');
+  if (placedOrderNumber && confirmationEl && confirmationDetailsEl && checkoutForm) {
+    confirmationDetailsEl.innerHTML = `Your order <strong>${escapeHtml(placedOrderNumber)}</strong> has been placed and saved.`;
+    confirmationEl.classList.remove('hidden');
+    checkoutForm.classList.add('hidden');
+  }
 
   if (clearBtn) {
     clearBtn.addEventListener('click', async () => {
@@ -741,6 +1024,11 @@ function initCartPage() {
         if (confirmationEl) confirmationEl.classList.remove('hidden');
         checkoutForm.classList.add('hidden');
       } catch (err) {
+        if (err.status === 401) {
+          clearAuthSession();
+          window.location.href = '/login?next=/cart';
+          return;
+        }
         if (formErrorEl) {
           formErrorEl.textContent = err.message || 'Could not place order. Please try again.';
           formErrorEl.classList.remove('hidden');
@@ -771,10 +1059,107 @@ function initNewsletterForm() {
   });
 }
 
+function initAuthPage() {
+  const authPage = document.getElementById('auth-page');
+  if (!authPage) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const nextRaw = params.get('next') || '/';
+  const nextUrl = nextRaw.startsWith('/') && !nextRaw.startsWith('//') ? nextRaw : '/';
+
+  const redirectNote = document.getElementById('auth-redirect-note');
+  if (redirectNote && params.get('next') === '/cart') {
+    redirectNote.classList.remove('hidden');
+  }
+
+  let mode = 'login';
+  const nameWrap = document.getElementById('auth-name-wrap');
+  const fullNameInput = document.getElementById('auth-fullname');
+  const emailInput = document.getElementById('auth-email');
+  const passwordInput = document.getElementById('auth-password');
+  const headingEl = document.getElementById('auth-heading');
+  const subtitleEl = document.getElementById('auth-subtitle');
+  const submitBtn = document.getElementById('auth-submit-btn');
+  const errorEl = document.getElementById('auth-error');
+  const authForm = document.getElementById('auth-form');
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    document.querySelectorAll('.auth-tab').forEach((tab) => {
+      const active = tab.dataset.authTab === mode;
+      tab.classList.toggle('bg-stone-900', active);
+      tab.classList.toggle('text-white', active);
+      tab.classList.toggle('text-stone-700', !active);
+    });
+
+    const isSignup = mode === 'signup';
+    if (nameWrap) nameWrap.classList.toggle('hidden', !isSignup);
+    if (headingEl) headingEl.textContent = isSignup ? 'Create account' : 'Welcome back';
+    if (subtitleEl) subtitleEl.textContent = isSignup ? 'Sign up to place orders and checkout faster.' : 'Sign in to your Stride account.';
+    if (submitBtn) submitBtn.textContent = isSignup ? 'Create Account' : 'Log In';
+    if (passwordInput) passwordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
+    if (errorEl) errorEl.classList.add('hidden');
+  }
+
+  document.querySelectorAll('.auth-tab').forEach((tab) => {
+    tab.addEventListener('click', () => setMode(tab.dataset.authTab || 'login'));
+  });
+
+  if (authForm) {
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (errorEl) errorEl.classList.add('hidden');
+
+      const email = (emailInput?.value || '').trim();
+      const password = passwordInput?.value || '';
+      const fullName = (fullNameInput?.value || '').trim();
+
+      if (mode === 'signup' && fullName.length < 2) {
+        if (errorEl) {
+          errorEl.textContent = 'Please enter your full name.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!VALIDATION_PATTERNS.email.test(email)) {
+        if (errorEl) {
+          errorEl.textContent = 'Please enter a valid email address.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (password.length < 6) {
+        if (errorEl) {
+          errorEl.textContent = 'Password must be at least 6 characters.';
+          errorEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      try {
+        const endpoint = mode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
+        const payload = mode === 'signup' ? { fullName, email, password } : { email, password };
+        const data = await postJson(endpoint, payload);
+        saveAuthSession(data.token, data.user);
+        window.location.href = nextUrl;
+      } catch (err) {
+        if (errorEl) {
+          errorEl.textContent = err.message || 'Authentication failed.';
+          errorEl.classList.remove('hidden');
+        }
+      }
+    });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  renderHeaderAuth();
+  syncCartFromServer();
   initNewsletterForm();
   initProductGridHandlers();
+  initAuthPage();
   initHomePage();
+  initShopPage();
   initProductDetailPage();
   initCartPage();
 });
